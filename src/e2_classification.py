@@ -89,8 +89,7 @@ def main():
         ax.spines[["top", "right"]].set_visible(False)
     handles, labels_ = axes[1].get_legend_handles_labels()
     fig.legend(handles, labels_, frameon=False, fontsize=9, loc="lower center")
-    fig.suptitle("E2: test AUC by imputation method, repeated 10-fold CV
-"
+    fig.suptitle("E2: test AUC by imputation method, repeated 10-fold CV "
                  "(dot: mean of 100 folds; whiskers: SD of the 10 repeat means)", fontsize=11)
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(FIGURES / "e2_auc.png", dpi=160)
