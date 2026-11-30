@@ -125,7 +125,7 @@ Following Rubin (1976), let $R$ be the matrix of missingness indicators. The dat
 **Mean imputation** replaces every missing entry of column $j$ by the mean $\bar{x}_j$ of the observed entries. The mean is the constant that minimizes squared error, so it is the best imputer that ignores all other features. It has two known side effects. If a fraction $m$ of a column is missing, the filled column's variance is multiplied by about $(1 - m)$, and under MCAR its correlation with a fully observed feature $z$ is attenuated:
 
 ```math
-\operatorname{corr}(x^{\text{imp}}, z) = \sqrt{1 - m}\;\operatorname{corr}(x, z).
+\mathrm{corr}(x^{\text{imp}}, z) = \sqrt{1 - m}\;\mathrm{corr}(x, z).
 ```
 
 For insulin $m = 0.487$, so the standard deviation shrinks by 28% and the glucose-insulin correlation of 0.58 becomes about 0.42 in the filled data.
@@ -147,7 +147,7 @@ Features are standardized first so that no feature dominates the distance. kNN m
 Every real $n \times p$ matrix has a singular value decomposition $Z = U \Sigma V^\top$ with orthonormal columns in $U$ and $V$ and singular values $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$. The Eckart-Young theorem states that the truncation $Z_r = \sum_{k \le r} \sigma_k u_k v_k^\top$ is the best rank-$r$ approximation in the Frobenius norm:
 
 ```math
-Z_r = \arg\min_{\operatorname{rank}(B) \le r} \lVert Z - B \rVert_F , \qquad \lVert Z - Z_r \rVert_F^2 = \sum_{k > r} \sigma_k^2 .
+Z_r = \arg\min_{\mathrm{rank}(B) \le r} \lVert Z - B \rVert_F , \qquad \lVert Z - Z_r \rVert_F^2 = \sum_{k > r} \sigma_k^2 .
 ```
 
 If patients' measurements were driven by a few underlying factors, the data matrix would be close to low rank and a low-rank fit to the observed entries would predict the missing ones.
@@ -176,7 +176,7 @@ Hard truncation keeps the leading $r$ singular values at full size and discards 
 where the nuclear norm $\lVert B \rVert_{\ast}$ is the sum of the singular values of $B$. The nuclear norm is to rank what the absolute value is to the number of non-zero coefficients in the lasso: a convex penalty that encourages small singular values to be exactly zero. The iteration has the same shape as hard-impute, with step 2 replaced by the soft-thresholding operator
 
 ```math
-S_\lambda(Z) = U \operatorname{diag}\big( (\sigma_k - \lambda)_+ \big) V^\top , \qquad Z^{(t+1)} = P_\Omega(Z) + P_\Omega^\perp\big( S_\lambda(Z^{(t)}) \big).
+S_\lambda(Z) = U \mathrm{diag}\big( (\sigma_k - \lambda)_+ \big) V^\top , \qquad Z^{(t+1)} = P_\Omega(Z) + P_\Omega^\perp\big( S_\lambda(Z^{(t)}) \big).
 ```
 
 In the experiments $\lambda$ is expressed as a fraction of the largest singular value $\sigma_1$ of the mean-filled matrix and swept from 0.05 to 0.8.
@@ -206,7 +206,7 @@ The practical meaning is that below a threshold the tuning parameter has no effe
 Cross-validation requires fitting the imputer on training rows and applying it to test rows. At a fixed point the fitted matrix can be written as $S(Z_c) = Z_c A$ with
 
 ```math
-A = V \operatorname{diag}(d_k / \sigma_k) V^\top ,
+A = V \mathrm{diag}(d_k / \sigma_k) V^\top ,
 ```
 
 where $d_k$ are the shrunken singular values ($d_k = \sigma_k$ or 0 for hard truncation, $d_k = \max(\sigma_k - \lambda, 0)$ for Soft-Impute). A new row $z$ with observed part $z_O$ and missing part $z_M$ is completed by requiring the same fixed-point relation $z_M = (zA)_M$ with $A$ held fixed, which gives the linear system
@@ -234,7 +234,7 @@ Setting its gradient to zero does not give a closed form, because different rows
 Given current estimates $(\mu, \Sigma)$, the missing part of a row conditional on its observed part is again normal. Dropping the row index,
 
 ```math
-\mathbb{E}[x_M \mid x_O] = \mu_M + \Sigma_{MO} \Sigma_{OO}^{-1} (x_O - \mu_O) , \qquad \operatorname{Cov}[x_M \mid x_O] = \Sigma_{MM} - \Sigma_{MO} \Sigma_{OO}^{-1} \Sigma_{OM} .
+\mathbb{E}[x_M \mid x_O] = \mu_M + \Sigma_{MO} \Sigma_{OO}^{-1} (x_O - \mu_O) , \qquad \mathrm{Cov}[x_M \mid x_O] = \Sigma_{MM} - \Sigma_{MO} \Sigma_{OO}^{-1} \Sigma_{OM} .
 ```
 
 The conditional mean is the imputed value $\hat{x}_M$. The matrix $\Sigma_{MO} \Sigma_{OO}^{-1}$ is the matrix of population least-squares regression coefficients of the missing features on the observed ones, so EM imputation is linear regression of each missing value on whatever happens to be observed in that row, with all the regressions derived from one consistent covariance matrix. This is the link to least squares (course Section 1.3): the conditional mean is the predictor with the smallest mean squared error among all functions of $x_O$.
@@ -247,7 +247,7 @@ The complete-data sufficient statistics are $\sum_i x_i$ and $\sum_i x_i x_i^\to
 \mu^{\text{new}} = \frac{1}{n} \sum_i \hat{x}_i , \qquad \Sigma^{\text{new}} = \frac{1}{n} \sum_i \Big[ (\hat{x}_i - \mu^{\text{new}})(\hat{x}_i - \mu^{\text{new}})^\top + C_i \Big],
 ```
 
-where $C_i$ is zero except for the block of missing coordinates, which holds $\operatorname{Cov}[x_{M_i} \mid x_{O_i}]$. The correction is essential. Without it the algorithm would treat imputed values as if they were data, and the estimated variances would shrink at every iteration.
+where $C_i$ is zero except for the block of missing coordinates, which holds $\mathrm{Cov}[x_{M_i} \mid x_{O_i}]$. The correction is essential. Without it the algorithm would treat imputed values as if they were data, and the estimated variances would shrink at every iteration.
 
 #### Convergence
 
@@ -292,7 +292,7 @@ A value of 1 means the error is as large as the feature's own spread, which is w
 **Corrected resampled t-test.** Let $d_1, \dots, d_k$ be paired differences in a metric between two pipelines over $k$ train/test pairs, with mean $\bar{d}$ and sample variance $s_d^2$. The ordinary paired t-test uses the standard error $s_d / \sqrt{k}$, which assumes independent differences. They are not independent: any two training sets share most of their rows. Nadeau and Bengio (2003) correct the standard error to
 
 ```math
-\operatorname{se}_{\text{corr}} = s_d \sqrt{ \frac{1}{k} + \frac{n_{\text{test}}}{n_{\text{train}}} } .
+\mathrm{se}_{\text{corr}} = s_d \sqrt{ \frac{1}{k} + \frac{n_{\text{test}}}{n_{\text{train}}} } .
 ```
 
 With $k = 100$ and 10-fold splits the correction multiplies the standard error by about 3.5; for 70:30 splits, by about 6.6. Both the ordinary and the corrected intervals are reported throughout.
