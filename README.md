@@ -25,12 +25,12 @@ The SVD and EM imputers are written from scratch in [src/imputers.py](src/impute
 
 | Hypothesis | Verdict | Evidence |
 |---|---|---|
-| H1: SVD and EM cut reconstruction RMSE by more than 15% vs mean imputation | Supported for EM, rejected for SVD | EM 16.4% (95% CI 15.6 to 17.3); Soft-Impute 14.2% (13.5 to 14.9); the plan's rank-truncated SVD 3.6% |
+| H1: SVD and EM cut reconstruction RMSE by more than 15% vs mean imputation | Rejected for SVD; at the threshold for EM, depending on the metric | EM 16.4% (95% CI 15.6 to 17.3) on normalized RMSE, 14.2% (12.8 to 15.6) on RMSE in original units; Soft-Impute 14.2% and 12.7%; the plan's rank-truncated SVD 3.6% |
 | H2: test AUC differs by less than 0.02 across imputers | Supported | spread of 0.0009 for logistic regression and 0.0025 for the SVM |
 | H3: missing-value indicator features do not significantly change AUC or accuracy | Supported | every confidence interval for mean imputation contains 0 |
-| H4: the feature-selection gain in Rajendra & Latifi (2021), 0.7403 to 0.7532, is within noise | Supported with the corrected interval; depends on the interval under the paper's own protocol | mean gain +0.0052 over 100 splits; ordinary CI (+0.0017, +0.0086), corrected CI (−0.018, +0.028); a loss in 32 of 100 splits |
+| H4: the feature-selection gain in Rajendra & Latifi (2021), 0.7403 to 0.7532, is within noise | Supported | with the eight features that paper kept, mean gain 0.0000 over 100 splits (95% CI −0.0036 to +0.0036); a gain in 47 splits, a loss in 46 |
 
-The best reconstructor (EM) is measurably better at reconstruction and indistinguishable in prediction. A side finding: on this dataset the best SVD-based imputer is full rank, and Soft-Impute gives the same answer for every shrinkage level below the smallest singular value. The report proves why.
+The best reconstructor (EM) is measurably better at reconstruction and indistinguishable in prediction. The H1 and H4 rows above were corrected after an independent review of the first draft; see [prompts/iteration-log.md](prompts/iteration-log.md), iteration 7. A side finding: on this dataset the best SVD-based imputer is full rank, and Soft-Impute gives the same answer for every shrinkage level below the smallest singular value. The report proves why.
 
 ![Reconstruction error by method](results/figures/e1_nrmse.png)
 
@@ -52,6 +52,7 @@ python run_all.py
 ```text
 README.md                    this file
 problem/problem-statement.md problem, data, hypotheses, assumptions, constraints, success criteria
+problem/research-plan-2026-10-25.pdf  the research plan the project carries out (written before any code)
 data/raw/                    the dataset as downloaded (768 rows, no header)
 src/
   data.py                    loading; impossible zeros become NaN
@@ -72,7 +73,7 @@ results/
 prompts/
   problem-formulation.md     what the student specified and how the agent characterized the problem
   model-selection.md         candidate methods, rationale, and what the evidence overruled
-  iteration-log.md           five diagnose-correct-rerun cycles, AI errors, verification checklist
+  iteration-log.md           seven diagnose-correct-rerun cycles (incl. an independent review), AI errors, verification checklist
 report/final-report.md       the final report (source)
 report/final-report.pdf      the same report as a PDF
 report/build_pdf.py          rebuilds the HTML and PDF from the Markdown source
@@ -85,7 +86,7 @@ requirements.txt             pinned dependencies
 
 Python 3.13 with numpy, scipy, pandas, scikit-learn and matplotlib. Details are in [software-info.md](software-info.md).
 
-The AI modeling agent was **Claude Code (Anthropic, model Claude Fable 5.2)**. The course materials name Codex; a different agent was used and is disclosed here and in the report. The research questions, hypotheses and experiment designs come from the author's research plan. The agent proposed the concrete methods, wrote and ran the code, diagnosed failures and drafted the report. Its work, including three things it got wrong, is documented in [prompts/](prompts/).
+The AI modeling agent was **Claude Code (Anthropic, model Claude Fable 5.2)**. The course materials name Codex; a different agent was used and is disclosed here and in the report. The research questions, hypotheses and experiment designs come from the author's research plan. The agent proposed the concrete methods, wrote and ran the code, diagnosed failures and drafted the report. A second, independent agent reviewed the finished project at the author's request. The agent's work, what it got wrong, and what the review corrected are documented in [prompts/](prompts/).
 
 ## Data
 

@@ -17,7 +17,15 @@ The author's instructions in the working session were short. The ones that set t
 
 > "doing ai agent track bc timeline is so compressed [...] im apparently submitting a website url"
 
-So the specification the agent worked from is the plan. It is restated in the required format in `problem/problem-statement.md`. What follows separates what came from the student from what the agent added.
+Two later instructions from the author led to revisions and are recorded as iterations 6 and 7 in `iteration-log.md`:
+
+> "in the md im getting 'The following macros are not allowed: operatorname'"
+
+> "have an agent check the project to see if its good"
+
+The second one mattered most: the independent review it started overturned the first result for E4 and changed the verdict on H1.
+
+So the specification the agent worked from is the plan (`problem/research-plan-2026-10-25.pdf`). It is restated in the required format in `problem/problem-statement.md`. What follows separates what came from the student from what the agent added.
 
 ## Specified by the student (in the plan, before any results)
 
@@ -45,11 +53,11 @@ After reading the plan and the data, the agent characterized the problem as foll
 | Gap | Decision | Reason |
 |---|---|---|
 | Masking mechanism | Two: MCAR at 20% on the five zero-prone columns, and "empirical" masks that copy real missingness patterns from the full dataset | MCAR is the textbook case; empirical masks hide the same columns in the same combinations as the real data, so they are the closer analogue of the actual problem |
-| RMSE across units | Divide each feature's error by that feature's standard deviation, then pool (normalized RMSE); also report per-feature RMSE in original units | Otherwise Insulin (SD about 119) would decide the whole comparison |
+| RMSE across units | Divide each feature's error by that feature's standard deviation, then pool (normalized RMSE); also report per-feature RMSE in original units. After the review: pooled RMSE in original units is reported as well | Otherwise Insulin (SD about 119) would decide the whole comparison. This choice turned out to decide the H1 verdict for EM (16.4% normalized, 14.2% in original units), which the agent did not flag in the first draft |
 | Hyper-parameters | Choose on 10 validation masks, report on 20 different masks | Avoids tuning on the numbers that are reported |
 | Out-of-sample imputation | SVD: solve the fixed-point equation for a new row with the learned subspace held fixed. EM: conditional mean under the fitted mean and covariance | Required by the "fit on train, apply to test" constraint; both are the natural consequence of each model |
 | Statistical test for E2-E4 | Nadeau-Bengio corrected resampled t-test next to the ordinary paired t-test | Folds and random splits share training rows, so the ordinary test is too optimistic |
-| Paper's feature selection | Implement the stated rule two ways and also report the unselected 13-feature model | The paper does not list the eight retained features |
+| Paper's feature selection | First version: implement the paper's stated rule and report the unselected 13-feature model. Corrected version: use the eight features shown in the paper's Fig. 5 as the primary arm | The agent first believed the paper did not give the retained features. That was wrong; see iteration 7 |
 | Comparison baselines | Add "zeros kept" and "mean computed on all rows before splitting" to E2 | These are the protocols used in the prior work the report compares against |
 
 These decisions are the agent's proposals. They are listed in the report as such so the reader can tell them apart from the student's pre-specified design.

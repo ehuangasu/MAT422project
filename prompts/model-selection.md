@@ -8,7 +8,7 @@ The student's plan named the method families to compare. The agent's job was to 
 |---|---|---|---|---|---|
 | Mean | nothing; ignores relationships between features | baseline used by the example paper | cannot use Glucose to inform Insulin | trivial | 0.997 |
 | Median | same, robust to skew | Insulin is right-skewed | the median is not the RMSE-optimal constant | trivial | 1.022 |
-| kNN (standardized, k = 5, 10, 15, 25) | similar patients have similar values; local, non-parametric | no distributional assumption | 392 to 691 rows in 8 dimensions is sparse; small k is noisy | O(n²) distances | 0.892, 0.854, 0.848, **0.845** |
+| kNN (standardized, k = 5, 10, 15, 25) | similar patients have similar values; local, non-parametric | no distributional assumption | 392 to 691 rows in 8 dimensions is sparse; small k is noisy | O(n²) distances | 0.891, 0.854, 0.848, **0.845** |
 | SVD, hard rank r, raw scale (plan as written) | the raw matrix is close to rank r | simplest reading of the plan | Insulin's scale dominates the least-squares objective | one SVD per iteration | best 0.985 at r = 1; worse than the mean for every r ≥ 2 |
 | SVD, hard rank r, standardized | standardized matrix is close to rank r | removes the scale problem | no shrinkage, so a rank-r fit to a row with 3 to 5 observed entries overfits | same | best 0.936 at r = 2; worse than the mean for r ≥ 3 |
 | SVD Soft-Impute (standardized) | low nuclear norm rather than low rank | shrinks instead of truncating; from Mazumder et al. (2010), already in the plan's references | adds a tuning parameter | same | **0.852** for every λ ≤ 0.3·σ₁ |
@@ -31,6 +31,7 @@ Logistic regression is the model used by the example paper, so it is the one tha
 
 ## Is the agent's selection defensible? Points for the student to check
 
-- The choice of normalized RMSE decides how features are weighted against each other. Per-feature RMSE in original units is in `results/tables/e1_per_feature_rmse.csv` so the conclusion can be checked feature by feature.
+- The choice of normalized RMSE decides how features are weighted against each other. Per-feature RMSE in original units is in `results/tables/e1_per_feature_rmse.csv` so the conclusion can be checked feature by feature. The independent review checked this point: on pooled RMSE in original units (`results/tables/e1_raw_rmse_summary.csv`) the ranking of methods is unchanged but EM's gain is 14.2%, below the 15% threshold of H1.
+- The hard-rank SVD scores in the table for rank 3 and above (rank 2 and above on the raw scale) are values at the 2,000-iteration cap, not converged values. The review reran nine of them to convergence and found equal or larger error.
 - Hyper-parameters were chosen on complete rows only. The 376 incomplete rows may behave differently; the exploratory analysis shows Insulin is missing more often for older women with more pregnancies.
 - EM beating Soft-Impute is consistent with the singular-value spectrum (`results/tables/eda_singular_values.csv`): two components carry only 51% of the variance, so the low-rank assumption is weak for this dataset while the Gaussian model uses the full covariance.
