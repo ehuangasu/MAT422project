@@ -84,11 +84,15 @@ def main():
         ax.set_yticklabels(order)
         ax.invert_yaxis()
         ax.set_title({"LR": "Logistic regression", "SVM": "SVM (RBF kernel)"}[clf])
-        ax.set_xlabel("test AUC, mean of 100 folds (whiskers: SD of the 10 repeat means)")
+        ax.set_xlabel("test AUC")
+        ax.xaxis.set_major_locator(plt.MaxNLocator(5))
         ax.spines[["top", "right"]].set_visible(False)
-    axes[1].legend(frameon=False, fontsize=9, loc="lower right")
-    fig.suptitle("E2: test AUC by imputation method, repeated 10-fold CV")
-    fig.tight_layout()
+    handles, labels_ = axes[1].get_legend_handles_labels()
+    fig.legend(handles, labels_, frameon=False, fontsize=9, loc="lower center")
+    fig.suptitle("E2: test AUC by imputation method, repeated 10-fold CV
+"
+                 "(dot: mean of 100 folds; whiskers: SD of the 10 repeat means)", fontsize=11)
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(FIGURES / "e2_auc.png", dpi=160)
     plt.close(fig)
 
