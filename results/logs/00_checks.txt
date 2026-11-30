@@ -1,0 +1,14 @@
+PASS test_em_complete_data_is_sample_mle: with no missing data EM returns the sample mean and the 1/n covariance (the Gaussian MLE)
+PASS test_em_recovers_parameters_and_loglik_monotone: EM converged in 17 iterations, log-likelihood non-decreasing; max |mu error| 0.026, relative cov error 0.019; RMSE EM 2.141 vs mean 2.931
+PASS test_observed_entries_untouched: all imputers return no NaN and leave observed entries bit-for-bit unchanged
+PASS test_svd_recovers_exact_low_rank: converged in 43786 iterations; max abs error on missing entries of an exact rank-2 matrix: 1.63e-05
+PASS test_svd_soft_plateau_below_smallest_singular_value: completions for lambda = 0.05 and 0.15 of s1 differ by 2.0e-10; max |(U V^T)| on missing entries at the fixed point 3.0e-12
+PASS test_svd_soft_transform_matches_fit_transform: Soft-Impute: in-sample vs out-of-sample gap 4.38e-10; on noisy low-rank data RMSE soft 1.204 < over-parameterized hard rank-7 2.119
+PASS test_svd_transform_matches_fit_transform: max gap between in-sample completion and out-of-sample projection: 1.37e-06
+7 checks passed
+
+[stderr]
+C:\Users\edwin\ASU\MAT422\project\src\imputers.py:95: RuntimeWarning: SVDImputer(rank=2, shrink=0.0) did not converge in 2000 iterations (last relative change 8.45e-05)
+  warnings.warn(f"SVDImputer(rank={self.rank}, shrink={self.shrink}) did not converge in "
+C:\Users\edwin\ASU\MAT422\project\src\imputers.py:95: RuntimeWarning: SVDImputer(rank=7, shrink=0.0) did not converge in 2000 iterations (last relative change 1.39e-04)
+  warnings.warn(f"SVDImputer(rank={self.rank}, shrink={self.shrink}) did not converge in "

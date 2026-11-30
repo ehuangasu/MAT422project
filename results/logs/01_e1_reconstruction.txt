@@ -1,0 +1,74 @@
+complete rows used as ground truth: 392
+validation NRMSE (empirical masks):
+method
+em_raw            0.8204
+em_log_skewed     0.8341
+em_log_insulin    0.8409
+knn_k25           0.8454
+knn_k15           0.8484
+svd_soft_l30      0.8523
+svd_soft_l20      0.8523
+svd_soft_l10      0.8523
+svd_soft_l05      0.8523
+knn_k10           0.8544
+svd_soft_l40      0.8650
+knn_k5            0.8915
+svd_soft_l50      0.8989
+svd_soft_l60      0.9318
+svd_std_r2        0.9363
+svd_std_r1        0.9461
+svd_soft_l70      0.9539
+svd_soft_l80      0.9728
+svd_raw_r1        0.9852
+mean              0.9965
+svd_raw_r7        1.0137
+median            1.0216
+svd_std_r4        1.0325
+svd_std_r3        1.0967
+svd_std_r5        1.2369
+svd_raw_r5        1.2570
+svd_raw_r2        1.3843
+svd_raw_r3        1.4179
+svd_raw_r4        1.4354
+svd_raw_r6        1.4684
+svd_std_r7        1.5264
+svd_std_r6        1.7475
+chosen: {'knn': 'knn_k25', 'svd_raw': 'svd_raw_r1', 'svd_hard': 'svd_std_r2', 'svd_soft': 'svd_soft_l30', 'em': 'em_raw', 'svd': 'svd_soft_l30'}
+mechanism                           method  nrmse_mean  nrmse_sd  pct_reduction_vs_mean  reduction_ci_lo  reduction_ci_hi  p_paired_t  p_wilcoxon  wins_out_of_20
+empirical                             Mean      0.9778    0.0604                 0.0000              NaN              NaN         NaN         NaN             NaN
+empirical                           Median      0.9930    0.0684                -1.5213          -2.2404          -0.8022      0.0002      0.0004             3.0
+empirical                       kNN (k=25)      0.8322    0.0636                14.9523          14.1978          15.7067      0.0000      0.0000            20.0
+empirical        SVD hard, raw scale (r=1)      1.0028    0.0265                -2.8798          -5.7226          -0.0371      0.0749      0.0532             7.0
+empirical     SVD hard, standardized (r=2)      0.9417    0.0566                 3.5611           1.3074           5.8148      0.0028      0.0042            16.0
+empirical SVD Soft-Impute (lambda=0.30 s1)      0.8397    0.0642                14.1918          13.5337          14.8500      0.0000      0.0000            20.0
+empirical                EM (Gaussian MLE)      0.8166    0.0459                16.4430          15.5976          17.2884      0.0000      0.0000            20.0
+     mcar                             Mean      1.0000    0.0366                 0.0000              NaN              NaN         NaN         NaN             NaN
+     mcar                           Median      1.0054    0.0400                -0.5386          -0.9029          -0.1744      0.0055      0.0107             4.0
+     mcar                       kNN (k=25)      0.8905    0.0383                10.9607          10.3888          11.5325      0.0000      0.0000            20.0
+     mcar        SVD hard, raw scale (r=1)      1.6081    0.0702               -61.0833         -65.9050         -56.2615      0.0000      0.0000             0.0
+     mcar     SVD hard, standardized (r=2)      0.9691    0.0532                 3.0868           1.2478           4.9257      0.0023      0.0012            17.0
+     mcar SVD Soft-Impute (lambda=0.30 s1)      0.8683    0.0366                13.1800          12.6530          13.7070      0.0000      0.0000            20.0
+     mcar                EM (Gaussian MLE)      0.8437    0.0345                15.6262          14.8001          16.4524      0.0000      0.0000            20.0
+mechanism                           method  Glucose  BloodPressure  SkinThickness  Insulin    BMI
+empirical                             Mean   25.837         11.644         10.365  115.960  5.591
+empirical                           Median   24.719         11.655         10.391  118.912  5.587
+empirical                       kNN (k=25)   23.239         11.448          8.327  100.047  5.763
+empirical        SVD hard, raw scale (r=1)   29.065         17.632         10.431  112.835  8.502
+empirical     SVD hard, standardized (r=2)   27.508         12.448          9.320  112.983  9.329
+empirical SVD Soft-Impute (lambda=0.30 s1)   23.744         11.069          8.446  101.316  5.373
+empirical                EM (Gaussian MLE)   23.666         11.129          8.000   99.407  5.427
+     mcar                             Mean   30.367         12.198         10.508  122.648  6.893
+     mcar                           Median   30.305         12.234         10.497  125.540  6.886
+     mcar                       kNN (k=25)   26.430         11.714          9.017  110.481  5.874
+     mcar        SVD hard, raw scale (r=1)   39.675         28.616         14.145  118.956 12.328
+     mcar     SVD hard, standardized (r=2)   28.456         11.976         10.249  119.513  6.746
+     mcar SVD Soft-Impute (lambda=0.30 s1)   25.872         11.355          8.836  108.911  5.639
+     mcar                EM (Gaussian MLE)   24.851         11.215          8.574  106.015  5.433
+                          method  mean_iter  max_iter  converged
+                            Mean        NaN       NaN        1.0
+                          Median        NaN       NaN        1.0
+                      kNN (k=25)        NaN       NaN        1.0
+       SVD hard, raw scale (r=1)    160.025     336.0        1.0
+    SVD hard, standardized (r=2)     73.875     216.0        1.0
+SVD Soft-Impute (lambda=0.30 s1)     26.300      29.0        1.0
+               EM (Gaussian MLE)     12.375      16.0        1.0
