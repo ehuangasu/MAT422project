@@ -23,13 +23,13 @@ Citation errors in the example paper: [6] is Vol. 5, Issue 11 (not "11(5)"); [9]
 Theory:
 - R. Mazumder, T. Hastie, R. Tibshirani, Spectral regularization algorithms for learning large incomplete matrices, JMLR 11 (2010) 2287-2322. https://jmlr.org/papers/v11/mazumder10a.html
 - A.P. Dempster, N.M. Laird, D.B. Rubin, Maximum likelihood from incomplete data via the EM algorithm, JRSS-B 39(1) (1977) 1-22. https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
-- O. Troyanskaya et al., Missing value estimation methods for DNA microarrays, Bioinformatics 17(6) (2001) 520-525. https://doi.org/10.1093/bioinformatics/17.6.520
+- O. Troyanskaya et al., Missing value estimation methods for DNA microarrays, Bioinformatics 17(6) (2001) 520-525. https://doi.org/10.1093/bioinformatics/17.6.520 (abstract checked by the author 2026-11-29: SVDimpute, weighted KNNimpute and row average compared at 1-20% missing; KNNimpute more robust and sensitive than SVDimpute; both beat row average)
 - R.J.A. Little, D.B. Rubin, Statistical Analysis with Missing Data, 3rd ed., Wiley, 2019. https://doi.org/10.1002/9781119482260
 
 Prior imputation work on Pima (closest competitors):
 - M. Maniruzzaman et al., Accurate diabetes risk stratification using machine learning: role of missing value and outliers, J. Med. Syst. 42(5):92 (2018). https://doi.org/10.1007/s10916-018-0940-7 (full text verified, PMC5893681). Median / group-median imputation, K2-K10 CV x10, 10 classifiers.
 - Jain, Shukla, Khare, Analysis of various data imputation techniques for diabetes classification on PIMA dataset, IEEE SCEECS 2024. https://doi.org/10.1109/SCEECS61402.2024.10482050 (abstract only). Mean, median, kNN, MICE with DT/RF/SVC/GNB.
-- L.O. Joel, W. Doorsamy, B.S. Paul, Int. J. Data Sci. Anal. 20(7) (2025) 6357-6373. https://doi.org/10.1007/s41060-025-00825-9 (abstract only; Pima inclusion unconfirmed). 7 imputers incl. MissForest, MICE; RMSE/MAE at 10-25% injected missingness.
+- L.O. Joel, W. Doorsamy, B.S. Paul, A comparative study of imputation techniques for missing values in healthcare diagnostic datasets, Int. J. Data Sci. Anal. 20(7) (2025) 6357-6373. https://doi.org/10.1007/s41060-025-00825-9 (abstract only; title and Pima inclusion checked by the author on the article page, 2026-11-29). 7 imputers incl. MissForest, MICE; RMSE/MAE at 10-25% injected missingness.
 
 ## Gap (honest version)
 
