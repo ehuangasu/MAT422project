@@ -1,0 +1,54 @@
+{
+  "chosen": {
+    "knn": "knn_k25",
+    "svd_raw": "svd_raw_r1",
+    "svd": "svd_std_r2",
+    "em": "em_raw"
+  },
+  "svd_method": "SVD standardized (r2)",
+  "em_method": "EM raw scale",
+  "threshold_pct": 15.0,
+  "by_mechanism": {
+    "empirical": {
+      "SVD standardized (r2)": {
+        "pct_reduction": 3.561081935193355,
+        "ci": [
+          1.307407335134502,
+          5.814756535252208
+        ],
+        "meets_15pct": false
+      },
+      "EM raw scale": {
+        "pct_reduction": 16.442979787976633,
+        "ci": [
+          15.597556049256001,
+          17.288403526697266
+        ],
+        "meets_15pct": true
+      }
+    },
+    "mcar": {
+      "SVD standardized (r2)": {
+        "pct_reduction": 3.0867540346335063,
+        "ci": [
+          1.2478390097630332,
+          4.92566905950398
+        ],
+        "meets_15pct": false
+      },
+      "EM raw scale": {
+        "pct_reduction": 15.626239353752066,
+        "ci": [
+          14.8001094855194,
+          16.452369221984732
+        ],
+        "meets_15pct": true
+      }
+    }
+  },
+  "n_complete_rows": 392,
+  "mean_masked_entries": {
+    "empirical": 335.05,
+    "mcar": 391.3
+  }
+}

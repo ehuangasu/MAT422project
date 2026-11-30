@@ -1,0 +1,7 @@
+method,mean_iter,max_iter,converged
+Mean,,,1.0
+Median,,,1.0
+kNN (k25),,,1.0
+SVD raw scale (r1),160.025,336.0,1.0
+SVD standardized (r2),73.875,216.0,1.0
+EM raw scale,12.375,16.0,1.0
