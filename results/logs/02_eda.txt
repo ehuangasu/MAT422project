@@ -33,4 +33,6 @@ BMI            757.0   32.457    6.925  18.200  27.500   32.300   36.600   67.10
 DPF            768.0    0.472    0.331   0.078   0.244    0.372    0.626    2.42     1.916
 Age            768.0   33.241   11.760  21.000  24.000   29.000   41.000   81.00     1.127
 cumulative variance share: [0.32  0.515 0.664 0.784 0.874 0.924 0.963 1.   ]
+plateau: {'max_gap_lambda_0.05_vs_0.30_in_sd': 3.9319685285477135e-09, 'max_gap_lambda_0.05_vs_0.40_in_sd': 0.18967060025632776, 'effective_rank': {'0.05': 8, '0.3': 8, '0.4': 5}, 'smallest_over_largest_singular_value': 0.31778981744942053, 'max_abs_UVt_on_missing_entries': 3.983500330428018e-12}
+diagnostics: {'skew_insulin': 2.1582071470271136, 'skew_log_insulin': -0.11396607582555893, 'corr_glucose_insulin_observed_pairs': 0.5811862089121649, 'corr_glucose_insulin_after_mean_imputation': 0.42015709002444734}
 EM iterations 14 monotone True

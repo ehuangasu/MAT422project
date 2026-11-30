@@ -36,5 +36,6 @@
       "acc_range": 0.004304511278195755,
       "h2_supported": true
     }
-  }
+  },
+  "all_imputer_fits_converged": true
 }

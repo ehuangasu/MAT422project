@@ -218,6 +218,8 @@ class EMImputer(BaseEstimator, TransformerMixin):
             Sigma = S2 / n - np.outer(mu, mu)
             Sigma = (Sigma + Sigma.T) / 2.0
         self.n_iter_ = it
+        if not self.converged_:
+            warnings.warn(f"EMImputer did not converge in {self.max_iter} iterations", RuntimeWarning)
         self.mean_, self.cov_ = mu, Sigma
         return self
 

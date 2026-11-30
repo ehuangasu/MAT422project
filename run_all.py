@@ -28,8 +28,8 @@ def main():
         t0 = time.time()
         print(f"[{name}] running {script} ...", flush=True)
         proc = subprocess.run([sys.executable, script], cwd=ROOT, capture_output=True, text=True)
-        (LOGS / f"{name}.txt").write_text(proc.stdout + ("\n[stderr]\n" + proc.stderr if proc.stderr.strip() else ""),
-                                          encoding="utf-8")
+        text = proc.stdout + ("\n[stderr]\n" + proc.stderr if proc.stderr.strip() else "")
+        (LOGS / f"{name}.txt").write_text(text.replace(str(ROOT), "."), encoding="utf-8")
         status = "ok" if proc.returncode == 0 else f"FAILED (exit {proc.returncode})"
         print(f"[{name}] {status} in {time.time() - t0:.1f}s", flush=True)
         if proc.returncode != 0:

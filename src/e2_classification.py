@@ -50,7 +50,8 @@ def main():
     print(summ.round(4).to_string(index=False))
     print(paired[paired.metric == "auc"].round(4).to_string(index=False))
 
-    h2 = {"config": config, "threshold": 0.02, "by_clf": {}}
+    h2 = {"config": config, "threshold": 0.02, "by_clf": {},
+          "all_imputer_fits_converged": bool(df["imputer_converged"].all())}
     for clf, g in summ.groupby("clf", sort=False):
         s = g.set_index("imputer").loc[H2_SET]
         per_rep = (df[(df.clf == clf) & df.imputer.isin(H2_SET)]

@@ -6,10 +6,12 @@ The paper reports, for one 70:30 split of Pima, logistic-regression accuracy
 That is a difference of 3 of 231 test patients.
 
 Here the same comparison is repeated over 100 random 70:30 splits. The
-paper does not list which eight features were kept, so its stated rule
-("less correlation among each other and more correlation with the output")
-is implemented in two reproducible ways and the unselected 13-feature model
-is included as well.
+eight features the paper kept are not listed in its text but are shown on
+the axes of its Fig. 5: Glucose, Insulin, BMI, Age, NF1, NF2, NF4, NF5.
+That fixed set is the primary arm ("fig5"). The paper's stated rule ("less
+correlation among each other and more correlation with the output") is also
+implemented in two reproducible ways as a secondary arm, and the unselected
+13-feature model is included as well.
 
 Two protocols:
   paper     - zeros replaced by column means of ALL rows before splitting and
@@ -40,6 +42,9 @@ REPORTED_GAIN = REPORTED_AFTER - REPORTED_BEFORE
 NF = ["NF1", "NF2", "NF3", "NF4", "NF5"]
 ALL13 = FEATURES + NF
 REDUNDANCY = 0.80
+PAPER_FIG5 = ["Glucose", "Insulin", "BMI", "Age", "NF1", "NF2", "NF4", "NF5"]
+FIG5_IDX = np.array([ALL13.index(f) for f in PAPER_FIG5])
+SELECTED_ARMS = ("all13", "fig5", "fs_top8", "fs_greedy8")
 ix = {f: i for i, f in enumerate(FEATURES)}
 
 
@@ -112,7 +117,8 @@ def main():
                 Xtr13, Xte13 = add_new_features(imp.transform(X[tr])), add_new_features(imp.transform(X[te]))
                 sel = {"top8": select_top8(Xtr13, y[tr]), "greedy8": select_greedy8(Xtr13, y[tr])}
                 picks.append({"seed": seed, **{f: int(j in sel["greedy8"]) for j, f in enumerate(ALL13)}})
-            arms = {"base8": np.arange(8), "all13": np.arange(13), "fs_top8": sel["top8"], "fs_greedy8": sel["greedy8"]}
+            arms = {"base8": np.arange(8), "all13": np.arange(13), "fig5": FIG5_IDX,
+                    "fs_top8": sel["top8"], "fs_greedy8": sel["greedy8"]}
             for arm, cols in arms.items():
                 rows.append({"seed": seed, "protocol": protocol, "arm": arm, "n_test": len(te), "n_train": len(tr),
                              "acc": lr_accuracy(Xtr13[:, cols], y[tr], Xte13[:, cols], y[te])})
@@ -129,7 +135,7 @@ def main():
         base = wide["base8"]
         summary.append({"protocol": protocol, "arm": "base8", "acc_mean": base.mean(), "acc_sd": base.std(ddof=1),
                         "acc_min": base.min(), "acc_max": base.max()})
-        for arm in ("all13", "fs_top8", "fs_greedy8"):
+        for arm in SELECTED_ARMS:
             d = wide[arm] - base
             res = corrected_resampled_ttest(d, n_tr, n_te)
             summary.append({"protocol": protocol, "arm": arm, "acc_mean": wide[arm].mean(), "acc_sd": wide[arm].std(ddof=1),
@@ -142,20 +148,27 @@ def main():
     summary = pd.DataFrame(summary)
     summary.to_csv(TABLES / "e4_feature_selection_summary.csv", index=False)
     print(summary.round(4).to_string(index=False))
+    out["paper_fig5_features"] = PAPER_FIG5
+    # is the gain larger under the paper's (leaky) protocol than without leakage?
+    out["paper_minus_leak_free_gain"] = {}
+    for arm in ("fig5", "fs_greedy8"):
+        w = runs[runs.arm.isin([arm, "base8"])].pivot_table(index="seed", columns=["protocol", "arm"], values="acc")
+        dd = (w[("paper", arm)] - w[("paper", "base8")]) - (w[("leak_free", arm)] - w[("leak_free", "base8")])
+        out["paper_minus_leak_free_gain"][arm] = corrected_resampled_ttest(dd, n_tr, n_te)
     out["summary"] = summary.replace({np.nan: None}).to_dict(orient="records")
     (METRICS / "e4.json").write_text(json.dumps(out, indent=2))
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
     for ax, protocol in zip(axes, ("paper", "leak_free")):
         wide = runs[runs.protocol == protocol].pivot(index="seed", columns="arm", values="acc")
-        d = wide["fs_greedy8"] - wide["base8"]
+        d = wide["fig5"] - wide["base8"]
         bins = (np.arange(np.floor(d.min() * n_te) - 0.5, np.ceil(d.max() * n_te) + 1.5)) / n_te
         ax.hist(d, bins=bins, color="#4c78a8", edgecolor="white")
         ax.axvline(0, color="k", lw=0.8)
         ax.axvline(d.mean(), color="#e4572e", lw=2, label=f"mean difference {d.mean():+.4f}")
         ax.axvline(REPORTED_GAIN, color="#2a9d8f", lw=2, ls="--", label=f"gain reported in the paper {REPORTED_GAIN:+.4f}")
         ax.set_title(f"{protocol.replace('_', '-')} protocol")
-        ax.set_xlabel("accuracy with feature selection minus accuracy without")
+        ax.set_xlabel("accuracy with the paper's 8 features minus accuracy with the 8 original")
         ax.set_ylim(0, ax.get_ylim()[1] * 1.35)
         ax.legend(frameon=False, fontsize=9, loc="upper left")
         ax.spines[["top", "right"]].set_visible(False)

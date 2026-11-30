@@ -34,6 +34,21 @@ svd_raw_r6        1.4684
 svd_std_r7        1.5264
 svd_std_r6        1.7475
 chosen: {'knn': 'knn_k25', 'svd_raw': 'svd_raw_r1', 'svd_hard': 'svd_std_r2', 'svd_soft': 'svd_soft_l30', 'em': 'em_raw', 'svd': 'svd_soft_l30'}
+mechanism                           method  rmse_raw_mean  pct_reduction_vs_mean  reduction_ci_lo  reduction_ci_hi
+empirical                             Mean         88.153                  0.000            0.000            0.000
+empirical                           Median         90.374                 -2.458           -3.660           -1.257
+empirical                       kNN (k=25)         76.047                 13.836           12.898           14.774
+empirical        SVD hard, raw scale (r=1)         85.888                  2.091           -1.288            5.471
+empirical     SVD hard, standardized (r=2)         85.868                  2.295           -0.869            5.460
+empirical SVD Soft-Impute (lambda=0.30 s1)         77.005                 12.737           12.099           13.375
+empirical                EM (Gaussian MLE)         75.555                 14.184           12.774           15.593
+     mcar                             Mean         56.893                  0.000            0.000            0.000
+     mcar                           Median         58.126                 -1.885           -3.485           -0.284
+     mcar                       kNN (k=25)         51.166                 10.323            8.704           11.941
+     mcar        SVD hard, raw scale (r=1)         58.072                 -3.307           -7.912            1.297
+     mcar     SVD hard, standardized (r=2)         55.295                  2.060           -3.105            7.224
+     mcar SVD Soft-Impute (lambda=0.30 s1)         50.411                 11.521           10.377           12.664
+     mcar                EM (Gaussian MLE)         49.039                 13.717           11.808           15.626
 mechanism                           method  nrmse_mean  nrmse_sd  pct_reduction_vs_mean  reduction_ci_lo  reduction_ci_hi  p_paired_t  p_wilcoxon  wins_out_of_20
 empirical                             Mean      0.9778    0.0604                 0.0000              NaN              NaN         NaN         NaN             NaN
 empirical                           Median      0.9930    0.0684                -1.5213          -2.2404          -0.8022      0.0002      0.0004             3.0
@@ -49,21 +64,21 @@ empirical                EM (Gaussian MLE)      0.8166    0.0459                
      mcar     SVD hard, standardized (r=2)      0.9691    0.0532                 3.0868           1.2478           4.9257      0.0023      0.0012            17.0
      mcar SVD Soft-Impute (lambda=0.30 s1)      0.8683    0.0366                13.1800          12.6530          13.7070      0.0000      0.0000            20.0
      mcar                EM (Gaussian MLE)      0.8437    0.0345                15.6262          14.8001          16.4524      0.0000      0.0000            20.0
-mechanism                           method  Glucose  BloodPressure  SkinThickness  Insulin    BMI
-empirical                             Mean   25.837         11.644         10.365  115.960  5.591
-empirical                           Median   24.719         11.655         10.391  118.912  5.587
-empirical                       kNN (k=25)   23.239         11.448          8.327  100.047  5.763
-empirical        SVD hard, raw scale (r=1)   29.065         17.632         10.431  112.835  8.502
-empirical     SVD hard, standardized (r=2)   27.508         12.448          9.320  112.983  9.329
-empirical SVD Soft-Impute (lambda=0.30 s1)   23.744         11.069          8.446  101.316  5.373
-empirical                EM (Gaussian MLE)   23.666         11.129          8.000   99.407  5.427
-     mcar                             Mean   30.367         12.198         10.508  122.648  6.893
-     mcar                           Median   30.305         12.234         10.497  125.540  6.886
-     mcar                       kNN (k=25)   26.430         11.714          9.017  110.481  5.874
-     mcar        SVD hard, raw scale (r=1)   39.675         28.616         14.145  118.956 12.328
-     mcar     SVD hard, standardized (r=2)   28.456         11.976         10.249  119.513  6.746
-     mcar SVD Soft-Impute (lambda=0.30 s1)   25.872         11.355          8.836  108.911  5.639
-     mcar                EM (Gaussian MLE)   24.851         11.215          8.574  106.015  5.433
+mechanism                           method    raw  Glucose  BloodPressure  SkinThickness  Insulin    BMI
+empirical                             Mean 88.153   25.837         11.644         10.365  115.960  5.591
+empirical                           Median 90.374   24.719         11.655         10.391  118.912  5.587
+empirical                       kNN (k=25) 76.047   23.239         11.448          8.327  100.047  5.763
+empirical        SVD hard, raw scale (r=1) 85.888   29.065         17.632         10.431  112.835  8.502
+empirical     SVD hard, standardized (r=2) 85.868   27.508         12.448          9.320  112.983  9.329
+empirical SVD Soft-Impute (lambda=0.30 s1) 77.005   23.744         11.069          8.446  101.316  5.373
+empirical                EM (Gaussian MLE) 75.555   23.666         11.129          8.000   99.407  5.427
+     mcar                             Mean 56.893   30.367         12.198         10.508  122.648  6.893
+     mcar                           Median 58.126   30.305         12.234         10.497  125.540  6.886
+     mcar                       kNN (k=25) 51.166   26.430         11.714          9.017  110.481  5.874
+     mcar        SVD hard, raw scale (r=1) 58.072   39.675         28.616         14.145  118.956 12.328
+     mcar     SVD hard, standardized (r=2) 55.295   28.456         11.976         10.249  119.513  6.746
+     mcar SVD Soft-Impute (lambda=0.30 s1) 50.411   25.872         11.355          8.836  108.911  5.639
+     mcar                EM (Gaussian MLE) 49.039   24.851         11.215          8.574  106.015  5.433
                           method  mean_iter  max_iter  converged
                             Mean        NaN       NaN        1.0
                           Median        NaN       NaN        1.0

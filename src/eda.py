@@ -86,12 +86,40 @@ def main():
                   "observed_mean": np.nanmean(X, 0), "observed_sd": np.nanstd(X, 0)}).to_csv(
         TABLES / "eda_em_parameters.csv", index=False)
     pd.DataFrame(corr_em, index=FEATURES, columns=FEATURES).to_csv(TABLES / "eda_em_correlation.csv")
+    # Soft-Impute plateau on Pima: completions for lambda <= 0.3 s1 coincide
+    rng = np.random.default_rng(1000)
+    vmask = miss[rng.integers(0, n, size=len(Xc))]
+    Xm = np.where(vmask, np.nan, Xc)
+    fits = {f: SVDImputer(rank=None, shrink=f, standardize=True, clip=False, tol=1e-10, max_iter=20000).fit(Xm)
+            for f in (0.05, 0.30, 0.40)}
+    comp = {f: (imp.transform(Xm) - Xc.mean(0)) / Xc.std(0) for f, imp in fits.items()}
+    Zs = (fits[0.30].transform(Xm) - fits[0.30].center_) / fits[0.30].scale_
+    U_, s_, Vt_ = np.linalg.svd(Zs, full_matrices=False)
+    plateau = {
+        "max_gap_lambda_0.05_vs_0.30_in_sd": float(np.abs(comp[0.05] - comp[0.30]).max()),
+        "max_gap_lambda_0.05_vs_0.40_in_sd": float(np.abs(comp[0.05] - comp[0.40]).max()),
+        "effective_rank": {str(f): int(imp.effective_rank_) for f, imp in fits.items()},
+        "smallest_over_largest_singular_value": float(s_[-1] / s_[0]),
+        "max_abs_UVt_on_missing_entries": float(np.abs((U_ @ Vt_)[vmask]).max()),
+    }
+    ins_col, glu_col = FEATURES.index("Insulin"), FEATURES.index("Glucose")
+    Xmean = np.where(miss, np.nanmean(X, axis=0), X)
+    both = ~miss[:, ins_col] & ~miss[:, glu_col]
+    diag = {
+        "skew_insulin": float(stats.skew(X[~ins_missing, ins_col])),
+        "skew_log_insulin": float(stats.skew(np.log(X[~ins_missing, ins_col]))),
+        "corr_glucose_insulin_observed_pairs": float(np.corrcoef(X[both, glu_col], X[both, ins_col])[0, 1]),
+        "corr_glucose_insulin_after_mean_imputation": float(np.corrcoef(Xmean[:, glu_col], Xmean[:, ins_col])[0, 1]),
+    }
+    print("plateau:", plateau)
+    print("diagnostics:", diag)
     soft_cfg = json.loads((METRICS / "e1.json").read_text())["chosen"] if (METRICS / "e1.json").exists() else {}
     (METRICS / "eda.json").write_text(json.dumps({
         "n_rows": n, "n_complete": int(len(Xc)), "em_iterations": int(em.n_iter_), "em_converged": bool(em.converged_),
         "em_loglik_first": float(ll[0]), "em_loglik_last": float(ll[-1]),
         "em_loglik_monotone": bool(np.all(np.diff(ll) >= -1e-8 * np.abs(ll[:-1]))),
         "cumulative_variance_share": energy.tolist(), "e1_chosen": soft_cfg,
+        "soft_impute_plateau": plateau, "diagnostics": diag,
     }, indent=2))
     print("EM iterations", em.n_iter_, "monotone", bool(np.all(np.diff(ll) >= -1e-8 * np.abs(ll[:-1]))))
 

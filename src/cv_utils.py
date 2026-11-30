@@ -61,10 +61,12 @@ def cv_evaluate(X, y, imputers, pre_imputed=None, classifiers=None, seed=CV_SEED
     rskf = RepeatedStratifiedKFold(n_splits=N_SPLITS, n_repeats=N_REPEATS, random_state=seed)
     rows = []
     for i, (tr, te) in enumerate(rskf.split(X, y)):
-        folds = {}
+        folds, converged = {}, {}
         for name, make in imputers.items():
             imp = make()
             folds[name] = (imp.fit_transform(X[tr]), imp.transform(X[te]))
+            inner = getattr(imp, "imputer", imp)
+            converged[name] = bool(getattr(inner, "converged_", True))
         for name, Xfull in pre_imputed.items():
             folds[name] = (Xfull[tr], Xfull[te])
         for name, (Xtr, Xte) in folds.items():
@@ -77,6 +79,7 @@ def cv_evaluate(X, y, imputers, pre_imputed=None, classifiers=None, seed=CV_SEED
                     "auc": roc_auc_score(y[te], clf.decision_function(Zte)),
                     "acc": accuracy_score(y[te], clf.predict(Zte)),
                     "n_train": len(tr), "n_test": len(te),
+                    "imputer_converged": converged.get(name, True),
                 })
     return pd.DataFrame(rows)
 

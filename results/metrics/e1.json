@@ -48,6 +48,29 @@
       }
     }
   },
+  "pooled_raw_rmse_reduction_pct": {
+    "empirical": {
+      "SVD Soft-Impute (lambda=0.30 s1)": 12.736933187843444,
+      "EM (Gaussian MLE)": 14.183658512045232
+    },
+    "mcar": {
+      "SVD Soft-Impute (lambda=0.30 s1)": 11.52054768175095,
+      "EM (Gaussian MLE)": 13.717417896678066
+    }
+  },
+  "validation_fits_not_converged": [
+    "svd_raw_r2",
+    "svd_raw_r3",
+    "svd_raw_r4",
+    "svd_raw_r5",
+    "svd_raw_r6",
+    "svd_raw_r7",
+    "svd_std_r3",
+    "svd_std_r4",
+    "svd_std_r5",
+    "svd_std_r6",
+    "svd_std_r7"
+  ],
   "n_complete_rows": 392,
   "mean_masked_entries": {
     "empirical": 335.05,

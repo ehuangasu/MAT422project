@@ -8,7 +8,7 @@ PASS test_svd_transform_matches_fit_transform: max gap between in-sample complet
 7 checks passed
 
 [stderr]
-C:\Users\edwin\ASU\MAT422\project\src\imputers.py:95: RuntimeWarning: SVDImputer(rank=2, shrink=0.0) did not converge in 2000 iterations (last relative change 8.45e-05)
+.\src\imputers.py:95: RuntimeWarning: SVDImputer(rank=2, shrink=0.0) did not converge in 2000 iterations (last relative change 8.45e-05)
   warnings.warn(f"SVDImputer(rank={self.rank}, shrink={self.shrink}) did not converge in "
-C:\Users\edwin\ASU\MAT422\project\src\imputers.py:95: RuntimeWarning: SVDImputer(rank=7, shrink=0.0) did not converge in 2000 iterations (last relative change 1.39e-04)
+.\src\imputers.py:95: RuntimeWarning: SVDImputer(rank=7, shrink=0.0) did not converge in 2000 iterations (last relative change 1.39e-04)
   warnings.warn(f"SVDImputer(rank={self.rank}, shrink={self.shrink}) did not converge in "

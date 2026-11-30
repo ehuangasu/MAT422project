@@ -64,5 +64,6 @@ SVM                    kNN      Mean    auc     0.0025   0.0084 100       0.0008
       "acc_range": 0.004304511278195755,
       "h2_supported": true
     }
-  }
+  },
+  "all_imputer_fits_converged": true
 }

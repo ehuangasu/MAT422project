@@ -35,6 +35,40 @@
     "base_acc_sd": 0.02344159770728295,
     "share_base_ge_reported_before": 0.88
   },
+  "paper_fig5_features": [
+    "Glucose",
+    "Insulin",
+    "BMI",
+    "Age",
+    "NF1",
+    "NF2",
+    "NF4",
+    "NF5"
+  ],
+  "paper_minus_leak_free_gain": {
+    "fig5": {
+      "mean_diff": 0.00012987012987012992,
+      "sd_diff": 0.0017891313537775069,
+      "k": 100,
+      "ci_naive_lo": -0.00022513234619397086,
+      "ci_naive_hi": 0.0004848726059342307,
+      "p_naive": 0.4696226365740366,
+      "ci_corr_lo": -0.0022253983331323654,
+      "ci_corr_hi": 0.0024851385928726256,
+      "p_corr": 0.9130985718007432
+    },
+    "fs_greedy8": {
+      "mean_diff": 0.00264069264069264,
+      "sd_diff": 0.009726670499608884,
+      "k": 100,
+      "ci_naive_lo": 0.0007107101919863025,
+      "ci_naive_hi": 0.0045706750893989775,
+      "p_naive": 0.007822795253197488,
+      "ci_corr_lo": -0.010163800572942274,
+      "ci_corr_hi": 0.015445185854327553,
+      "p_corr": 0.6832706342526423
+    }
+  },
   "summary": [
     {
       "protocol": "paper",
@@ -77,6 +111,27 @@
       "share_positive": 0.51,
       "share_zero": 0.15,
       "share_negative": 0.34
+    },
+    {
+      "protocol": "paper",
+      "arm": "fig5",
+      "acc_mean": 0.7684415584415584,
+      "acc_sd": 0.022661806099828333,
+      "acc_min": 0.6926406926406926,
+      "acc_max": 0.8181818181818182,
+      "mean_diff": 2.220446049250313e-18,
+      "sd_diff": 0.018002064067593818,
+      "k": 100.0,
+      "ci_naive_lo": -0.003572000068506498,
+      "ci_naive_hi": 0.003572000068506502,
+      "p_naive": 0.999999999999999,
+      "ci_corr_lo": -0.023698480090817795,
+      "ci_corr_hi": 0.023698480090817802,
+      "p_corr": 0.9999999999999998,
+      "share_gain_ge_reported": 0.3,
+      "share_positive": 0.47,
+      "share_zero": 0.07,
+      "share_negative": 0.46
     },
     {
       "protocol": "paper",
@@ -161,6 +216,27 @@
       "share_positive": 0.51,
       "share_zero": 0.15,
       "share_negative": 0.34
+    },
+    {
+      "protocol": "leak_free",
+      "arm": "fig5",
+      "acc_mean": 0.7683982683982684,
+      "acc_sd": 0.02273690110863256,
+      "acc_min": 0.6926406926406926,
+      "acc_max": 0.8181818181818182,
+      "mean_diff": -0.0001298701298701277,
+      "sd_diff": 0.018111667086818176,
+      "k": 100.0,
+      "ci_naive_lo": -0.0037236178152447773,
+      "ci_naive_hi": 0.0034638775555045223,
+      "p_naive": 0.9429811521652784,
+      "ci_corr_lo": -0.02397263506264989,
+      "ci_corr_hi": 0.023712894802909633,
+      "p_corr": 0.991398451354107,
+      "share_gain_ge_reported": 0.3,
+      "share_positive": 0.48,
+      "share_zero": 0.06,
+      "share_negative": 0.46
     },
     {
       "protocol": "leak_free",

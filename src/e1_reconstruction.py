@@ -74,6 +74,7 @@ def run_one(Xc, sd, mask, make):
         Xi = imp.fit_transform(Xm)
     err = (Xi - Xc) / sd
     res = {"nrmse": float(np.sqrt(np.mean(err[mask] ** 2))),
+           "rmse_raw": float(np.sqrt(np.mean((Xi - Xc)[mask] ** 2))),
            "n_masked": int(mask.sum()),
            "n_iter": getattr(imp, "n_iter_", np.nan),
            "converged": getattr(imp, "converged_", True),
@@ -163,6 +164,22 @@ def main():
             summary.append(row)
     summary = pd.DataFrame(summary)
     summary.to_csv(TABLES / "e1_reconstruction_summary.csv", index=False)
+
+    # Same comparison on pooled RMSE in original units (the plan says "RMSE").
+    # This metric is dominated by Insulin, whose errors are about 100 units.
+    raw_rows = []
+    for mech in MECHANISMS:
+        wide = runs[runs.mechanism == mech].pivot(index="seed", columns="method", values="rmse_raw")
+        ref = wide["Mean"]
+        for m in final:
+            red = 100 * (1 - wide[m] / ref)
+            half = stats.t.ppf(0.975, len(red) - 1) * red.std(ddof=1) / np.sqrt(len(red))
+            raw_rows.append({"mechanism": mech, "method": m, "rmse_raw_mean": wide[m].mean(),
+                             "pct_reduction_vs_mean": red.mean(),
+                             "reduction_ci_lo": red.mean() - half, "reduction_ci_hi": red.mean() + half})
+    raw_summary = pd.DataFrame(raw_rows)
+    raw_summary.to_csv(TABLES / "e1_raw_rmse_summary.csv", index=False)
+    print(raw_summary.round(3).to_string(index=False))
     print(summary.round(4).to_string(index=False))
 
     feat_cols = [c for c in runs.columns if c.startswith("rmse_")]
@@ -189,6 +206,11 @@ def main():
                    for m in (svd_name, em_name)}
             for mech, s in ((mech, summary[summary.mechanism == mech].set_index("method")) for mech in MECHANISMS)
         },
+        "pooled_raw_rmse_reduction_pct": {
+            mech: {m: float(raw_summary[(raw_summary.mechanism == mech) & (raw_summary.method == m)]
+                            ["pct_reduction_vs_mean"].iloc[0]) for m in (svd_name, em_name)}
+            for mech in MECHANISMS},
+        "validation_fits_not_converged": sorted(sweep.loc[sweep.converged < 1, "method"].unique().tolist()),
         "n_complete_rows": int(len(Xc)),
         "mean_masked_entries": {mech: float(runs[runs.mechanism == mech]["n_masked"].mean()) for mech in MECHANISMS},
     }

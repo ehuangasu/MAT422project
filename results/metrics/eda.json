@@ -23,5 +23,22 @@
     "svd_soft": "svd_soft_l30",
     "em": "em_raw",
     "svd": "svd_soft_l30"
+  },
+  "soft_impute_plateau": {
+    "max_gap_lambda_0.05_vs_0.30_in_sd": 3.9319685285477135e-09,
+    "max_gap_lambda_0.05_vs_0.40_in_sd": 0.18967060025632776,
+    "effective_rank": {
+      "0.05": 8,
+      "0.3": 8,
+      "0.4": 5
+    },
+    "smallest_over_largest_singular_value": 0.31778981744942053,
+    "max_abs_UVt_on_missing_entries": 3.983500330428018e-12
+  },
+  "diagnostics": {
+    "skew_insulin": 2.1582071470271136,
+    "skew_log_insulin": -0.11396607582555893,
+    "corr_glucose_insulin_observed_pairs": 0.5811862089121649,
+    "corr_glucose_insulin_after_mean_imputation": 0.42015709002444734
   }
 }
