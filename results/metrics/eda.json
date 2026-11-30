@@ -1,0 +1,27 @@
+{
+  "n_rows": 768,
+  "n_complete": 392,
+  "em_iterations": 14,
+  "em_converged": true,
+  "em_loglik_first": -18837.37426355829,
+  "em_loglik_last": -18314.907575947087,
+  "em_loglik_monotone": true,
+  "cumulative_variance_share": [
+    0.3199403112563797,
+    0.5145378746956792,
+    0.6643833152134109,
+    0.7838451982945014,
+    0.8738669475215758,
+    0.9240445949770015,
+    0.962928813482842,
+    1.0
+  ],
+  "e1_chosen": {
+    "knn": "knn_k25",
+    "svd_raw": "svd_raw_r1",
+    "svd_hard": "svd_std_r2",
+    "svd_soft": "svd_soft_l30",
+    "em": "em_raw",
+    "svd": "svd_soft_l30"
+  }
+}

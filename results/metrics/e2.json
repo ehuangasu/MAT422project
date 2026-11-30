@@ -1,0 +1,40 @@
+{
+  "config": {
+    "kNN": "knn_k25",
+    "SVD": "svd_soft_l30",
+    "EM": "em_raw"
+  },
+  "threshold": 0.02,
+  "by_clf": {
+    "LR": {
+      "auc_by_imputer": {
+        "Mean": 0.8373868945868946,
+        "Median": 0.8374769230769232,
+        "kNN": 0.8383233618233616,
+        "SVD": 0.8378444444444445,
+        "EM": 0.8383014245014246
+      },
+      "auc_range": 0.000936467236467009,
+      "best": "kNN",
+      "worst": "Mean",
+      "max_range_within_any_repeat": 0.0026524216524217437,
+      "acc_range": 0.0018215994531785018,
+      "h2_supported": true
+    },
+    "SVM": {
+      "auc_by_imputer": {
+        "Mean": 0.8295541310541311,
+        "Median": 0.8300182336182336,
+        "kNN": 0.8320623931623932,
+        "SVD": 0.8302863247863246,
+        "EM": 0.8300384615384614
+      },
+      "auc_range": 0.0025082621082620493,
+      "best": "kNN",
+      "worst": "Mean",
+      "max_range_within_any_repeat": 0.004817663817663798,
+      "acc_range": 0.004304511278195755,
+      "h2_supported": true
+    }
+  }
+}
