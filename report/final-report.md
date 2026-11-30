@@ -1,6 +1,7 @@
 # How Much Does Zero-Handling Matter? Mean, kNN, SVD and EM Imputation on the Pima Indians Diabetes Dataset
 
 **Edwin Huang**
+
 MAT 422: Mathematical Methods in Data Science, Arizona State University, Fall 2026
 
 **Project track:** AI-assisted modeling project. The AI agent was Claude Code (Anthropic, model Claude Fable 5.2). What the agent did and what the author did are stated in Sections 3.8, 4.8 and 8.

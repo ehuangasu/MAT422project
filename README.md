@@ -2,7 +2,7 @@
 
 MAT 422 (Mathematical Methods in Data Science), Arizona State University, Fall 2026. AI-assisted modeling project by Edwin Huang.
 
-**Final report: [report/final-report.md](report/final-report.md)**
+**Final report: [report/final-report.md](report/final-report.md)** (renders on GitHub with formulas), also as a 30-page PDF: [report/final-report.pdf](report/final-report.pdf)
 
 ## Problem
 
@@ -73,7 +73,9 @@ prompts/
   problem-formulation.md     what the student specified and how the agent characterized the problem
   model-selection.md         candidate methods, rationale, and what the evidence overruled
   iteration-log.md           five diagnose-correct-rerun cycles, AI errors, verification checklist
-report/final-report.md       the final report
+report/final-report.md       the final report (source)
+report/final-report.pdf      the same report as a PDF
+report/build_pdf.py          rebuilds the HTML and PDF from the Markdown source
 notes/                       related-work notes compiled for the research plan
 software-info.md             software versions, what is hand-written, interface, run instructions
 requirements.txt             pinned dependencies
