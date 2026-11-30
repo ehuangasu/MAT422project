@@ -1,7 +1,8 @@
 method,mean_iter,max_iter,converged
 Mean,,,1.0
 Median,,,1.0
-kNN (k25),,,1.0
-SVD raw scale (r1),160.025,336.0,1.0
-SVD standardized (r2),73.875,216.0,1.0
-EM raw scale,12.375,16.0,1.0
+kNN (k=25),,,1.0
+"SVD hard, raw scale (r=1)",160.025,336.0,1.0
+"SVD hard, standardized (r=2)",73.875,216.0,1.0
+SVD Soft-Impute (lambda=0.30 s1),26.3,29.0,1.0
+EM (Gaussian MLE),12.375,16.0,1.0

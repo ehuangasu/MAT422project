@@ -3,7 +3,8 @@
 All classes follow the scikit-learn fit / transform convention so that they
 can be fit on the training fold only and then applied to the held-out fold.
 
-SVDImputer : iterative rank-r SVD completion ("hard-impute").
+SVDImputer : iterative SVD completion, hard rank truncation ("hard-impute")
+             and/or soft singular-value thresholding ("Soft-Impute").
 EMImputer  : maximum-likelihood multivariate Gaussian fit by the EM
              algorithm, imputing with the conditional mean.
 ScaledKNNImputer : k-nearest-neighbour imputation on standardized features.
@@ -25,28 +26,43 @@ def missing_patterns(miss):
 
 
 class SVDImputer(BaseEstimator, TransformerMixin):
-    """Iterative low-rank SVD imputation.
+    """Iterative SVD imputation (hard-impute and Soft-Impute).
 
     1. Fill missing entries with the column means.
-    2. Compute the rank-r truncated SVD of the filled matrix.
-    3. Replace only the missing entries with the rank-r reconstruction.
+    2. Compute the SVD of the filled matrix and shrink its singular values:
+       keep only the first `rank` of them (hard truncation) and/or subtract
+       lambda from each and floor at zero (soft thresholding, the Soft-Impute
+       algorithm of Mazumder, Hastie and Tibshirani 2010).
+    3. Replace only the missing entries with the shrunken reconstruction.
     4. Repeat 2-3 until the filled matrix stops changing.
 
-    standardize=False works on the raw matrix (the literal project plan).
-    standardize=True  z-scores each column with its observed mean / sd first,
-    so that no single feature dominates the Frobenius-norm objective.
+    rank        : number of singular values kept; None keeps all of them.
+    shrink      : lambda as a fraction of the largest singular value of the
+                  mean-filled matrix. 0 gives pure hard truncation.
+    standardize : False works on the raw matrix (the literal project plan);
+                  True z-scores each column with its observed mean / sd first,
+                  so that no single feature dominates the Frobenius objective.
 
-    New rows (transform) are completed by least squares onto the learned
-    r-dimensional row space using only their observed coordinates, which is
-    the fixed point of the same iteration with the subspace held fixed.
+    At convergence the fitted matrix equals Zc A with A = V diag(d_i / s_i) V^T
+    (d = shrunken singular values). A new row z is therefore completed by
+    solving the same fixed-point equation with A held fixed:
+        (I - A_MM) z_M = A_MO z_O      (M = missing, O = observed coordinates)
+    which for hard truncation is least squares onto the learned row space.
     """
 
-    def __init__(self, rank=2, standardize=True, max_iter=2000, tol=1e-7, clip=True):
+    def __init__(self, rank=2, standardize=True, shrink=0.0, max_iter=2000, tol=1e-7, clip=True):
         self.rank = rank
         self.standardize = standardize
+        self.shrink = shrink
         self.max_iter = max_iter
         self.tol = tol
         self.clip = clip
+
+    def _shrunk(self, s):
+        d = np.maximum(s - self.lambda_, 0.0)
+        if self.rank is not None:
+            d[self.rank:] = 0.0
+        return d
 
     def fit(self, X, y=None):
         X = np.asarray(X, dtype=float)
@@ -63,11 +79,11 @@ class SVDImputer(BaseEstimator, TransformerMixin):
         Z = (X - self.center_) / self.scale_
         self.fill_ = np.nanmean(Z, axis=0)
         Zf = np.where(miss, self.fill_, Z)
-        r = self.rank
+        self.lambda_ = self.shrink * np.linalg.svd(Zf, compute_uv=False)[0]
         self.converged_ = False
         for it in range(1, self.max_iter + 1):
             U, s, Vt = np.linalg.svd(Zf, full_matrices=False)
-            Zhat = (U[:, :r] * s[:r]) @ Vt[:r]
+            Zhat = (U * self._shrunk(s)) @ Vt
             Znew = np.where(miss, Zhat, Z)
             change = np.linalg.norm(Znew - Zf) / max(np.linalg.norm(Zf), 1e-12)
             Zf = Znew
@@ -76,11 +92,16 @@ class SVDImputer(BaseEstimator, TransformerMixin):
                 break
         self.n_iter_ = it
         if not self.converged_:
-            warnings.warn(f"SVDImputer(rank={r}) did not converge in {self.max_iter} iterations "
-                          f"(last relative change {change:.2e})", RuntimeWarning)
+            warnings.warn(f"SVDImputer(rank={self.rank}, shrink={self.shrink}) did not converge in "
+                          f"{self.max_iter} iterations (last relative change {change:.2e})", RuntimeWarning)
         U, s, Vt = np.linalg.svd(Zf, full_matrices=False)
+        d = self._shrunk(s)
         self.singular_values_ = s
-        self.components_ = Vt[:r]
+        self.shrunk_singular_values_ = d
+        self.effective_rank_ = int((d > 0).sum())
+        self.components_ = Vt[d > 0]
+        ratio = np.divide(d, s, out=np.zeros_like(s), where=s > 0)
+        self.projector_ = (Vt.T * ratio) @ Vt
         self._train_completed = self._finish(Zf, X, miss)
         return self
 
@@ -99,15 +120,17 @@ class SVDImputer(BaseEstimator, TransformerMixin):
         miss = np.isnan(X)
         Z = (X - self.center_) / self.scale_
         out = np.where(miss, self.fill_, Z)
-        V = self.components_.T  # (p, r)
+        A = self.projector_
         for pat, rows in missing_patterns(miss):
             if not pat.any():
                 continue
             obs = ~pat
             if not obs.any():
                 continue  # nothing observed: keep the column-mean fill
-            coef, *_ = np.linalg.lstsq(V[obs], Z[np.ix_(rows, obs)].T, rcond=None)
-            out[np.ix_(rows, pat)] = (V[pat] @ coef).T
+            lhs = np.eye(int(pat.sum())) - A[np.ix_(pat, pat)]
+            rhs = A[np.ix_(pat, obs)] @ Z[np.ix_(rows, obs)].T
+            sol, *_ = np.linalg.lstsq(lhs, rhs, rcond=None)
+            out[np.ix_(rows, pat)] = sol.T
         return self._finish(out, X, miss)
 
 

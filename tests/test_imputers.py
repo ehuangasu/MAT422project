@@ -45,6 +45,48 @@ def test_svd_transform_matches_fit_transform():
     return f"max gap between in-sample completion and out-of-sample projection: {gap:.2e}"
 
 
+def test_svd_soft_transform_matches_fit_transform():
+    rng = np.random.default_rng(5)
+    A = rng.normal(size=(200, 3)) @ rng.normal(size=(3, 8)) + 0.5 * rng.normal(size=(200, 8))
+    Am = _mcar(A, 0.2, rng)
+    imp = SVDImputer(rank=None, shrink=0.3, standardize=True, clip=False, tol=1e-11, max_iter=20000)
+    a = imp.fit_transform(Am)
+    b = imp.transform(Am)
+    gap = np.abs(a - b).max()
+    assert imp.converged_ and gap < 1e-3, gap
+    miss = np.isnan(Am)
+    hard = SVDImputer(rank=7, standardize=True, clip=False).fit_transform(Am)
+    rmse_soft = np.sqrt(np.mean((a - A)[miss] ** 2))
+    rmse_hard = np.sqrt(np.mean((hard - A)[miss] ** 2))
+    assert rmse_soft < rmse_hard
+    return (f"Soft-Impute: in-sample vs out-of-sample gap {gap:.2e}; on noisy low-rank data "
+            f"RMSE soft {rmse_soft:.3f} < over-parameterized hard rank-7 {rmse_hard:.3f}")
+
+
+def test_svd_soft_plateau_below_smallest_singular_value():
+    """If lambda is below the smallest singular value of the completed matrix,
+    no singular value is zeroed, the fitted matrix is Zc - lambda * U V^T, and
+    the fixed point requires (U V^T) to vanish on the missing entries, which
+    does not involve lambda. All such lambdas must give the same completion."""
+    rng = np.random.default_rng(6)
+    A = rng.normal(size=(300, 8)) + rng.normal(size=(300, 1))  # full rank, mildly correlated
+    Am = _mcar(A, 0.2, rng)
+    fits = []
+    for f in (0.05, 0.15):
+        imp = SVDImputer(rank=None, shrink=f, standardize=True, clip=False, tol=1e-12, max_iter=50000)
+        fits.append((imp.fit_transform(Am), imp))
+        assert imp.converged_ and imp.effective_rank_ == 8
+    gap = np.abs(fits[0][0] - fits[1][0]).max()
+    assert gap < 1e-6, gap
+    imp = fits[1][1]
+    Z = (fits[1][0] - imp.center_) / imp.scale_
+    U, s, Vt = np.linalg.svd(Z, full_matrices=False)
+    resid = np.abs((U @ Vt)[np.isnan(Am)]).max()
+    assert resid < 1e-8, resid
+    return (f"completions for lambda = 0.05 and 0.15 of s1 differ by {gap:.1e}; "
+            f"max |(U V^T)| on missing entries at the fixed point {resid:.1e}")
+
+
 def test_em_complete_data_is_sample_mle():
     rng = np.random.default_rng(2)
     X = rng.multivariate_normal([1, 2, 3], [[2, .5, 0], [.5, 1, .3], [0, .3, 1.5]], size=500)

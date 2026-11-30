@@ -45,12 +45,17 @@ SVD_GRID = {
     f"svd_{'std' if s else 'raw'}_r{r}": (lambda r=r, s=s: SVDImputer(rank=r, standardize=s))
     for s in (False, True) for r in range(1, 8)
 }
+SOFT_FRACTIONS = (0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8)
+SOFT_GRID = {
+    f"svd_soft_l{int(round(100 * f)):02d}": (lambda f=f: SVDImputer(rank=None, shrink=f, standardize=True))
+    for f in SOFT_FRACTIONS
+}
 EM_GRID = {
     "em_raw": lambda: EMImputer(),
     "em_log_insulin": lambda: EMImputer(log_cols=[INS]),
     "em_log_skewed": lambda: EMImputer(log_cols=[INS, DPF, AGE]),
 }
-ALL = {**BASELINES, **KNN_GRID, **SVD_GRID, **EM_GRID}
+ALL = {**BASELINES, **KNN_GRID, **SVD_GRID, **SOFT_GRID, **EM_GRID}
 
 
 def make_mask(n, mechanism, rng, full_missing):
@@ -110,19 +115,31 @@ def main():
         cand = emp[[m for m in emp.index if m.startswith(prefix)]]
         return cand.idxmin()
 
-    chosen = {"knn": best("knn_"), "svd_raw": best("svd_raw_"), "svd": best("svd_"), "em": best("em_")}
+    # Soft-Impute gives the same completion for every lambda below the smallest
+    # singular value (see the report), so near-ties are broken towards the
+    # largest lambda, which converges fastest.
+    soft = emp[list(SOFT_GRID)]
+    best_soft = soft[soft <= soft.min() + 1e-4].index[-1]
+    chosen = {"knn": best("knn_"), "svd_raw": best("svd_raw_"), "svd_hard": best("svd_std_"),
+              "svd_soft": best_soft, "em": best("em_")}
+    chosen["svd"] = min((chosen["svd_hard"], chosen["svd_soft"]), key=lambda m: emp[m])
     print("validation NRMSE (empirical masks):")
     print(emp.sort_values().round(4).to_string())
     print("chosen:", chosen)
 
     # ---- stage 2: frozen configurations on fresh evaluation masks ----
+    labels = {
+        "svd_raw": f"SVD hard, raw scale (r={chosen['svd_raw'].rsplit('_r', 1)[1]})",
+        "svd_hard": f"SVD hard, standardized (r={chosen['svd_hard'].rsplit('_r', 1)[1]})",
+        "svd_soft": f"SVD Soft-Impute (lambda={int(chosen['svd_soft'].split('_l')[1]) / 100:.2f} s1)",
+    }
     final = {
         "Mean": ALL["mean"], "Median": ALL["median"],
-        f"kNN ({chosen['knn'].split('_')[1]})": ALL[chosen["knn"]],
-        f"SVD raw scale ({chosen['svd_raw'].split('_')[2]})": ALL[chosen["svd_raw"]],
-        f"SVD standardized ({chosen['svd'].split('_')[2]})": ALL[chosen["svd"]] if "std" in chosen["svd"]
-        else ALL["svd_std_" + chosen["svd"].split("_")[2]],
-        "EM raw scale": ALL["em_raw"],
+        f"kNN (k={chosen['knn'].split('_k')[1]})": ALL[chosen["knn"]],
+        labels["svd_raw"]: ALL[chosen["svd_raw"]],
+        labels["svd_hard"]: ALL[chosen["svd_hard"]],
+        labels["svd_soft"]: ALL[chosen["svd_soft"]],
+        "EM (Gaussian MLE)": ALL["em_raw"],
     }
     if chosen["em"] != "em_raw":
         final[f"EM ({chosen['em'][3:].replace('_', ' ')})"] = ALL[chosen["em"]]
@@ -160,7 +177,7 @@ def main():
     print(conv.to_string(index=False))
 
     emp_sum = summary[summary.mechanism == "empirical"].set_index("method")
-    svd_name = [m for m in final if m.startswith("SVD standardized")][0]
+    svd_name = labels["svd_soft"] if chosen["svd"] == chosen["svd_soft"] else labels["svd_hard"]
     em_name = [m for m in final if m.startswith("EM")][-1]
     h1 = {
         "chosen": chosen, "svd_method": svd_name, "em_method": em_name,
@@ -179,7 +196,7 @@ def main():
 
     # ---- figures ----
     colors = {"Mean": "#9aa0a6", "Median": "#c4c7cc"}
-    palette = ["#4c78a8", "#f2b701", "#e4572e", "#76b7b2", "#2a9d8f"]
+    palette = ["#4c78a8", "#f2b701", "#f58518", "#e4572e", "#2a9d8f", "#76b7b2"]
     for m, c in zip([m for m in final if m not in colors], palette):
         colors[m] = c
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
@@ -213,6 +230,23 @@ def main():
     fig.suptitle("E1: SVD rank and scaling sweep on 10 validation masks")
     fig.tight_layout()
     fig.savefig(FIGURES / "e1_rank_sweep.png", dpi=160)
+    plt.close(fig)
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
+    for ax, mech in zip(axes, MECHANISMS):
+        s = sweep[sweep.mechanism == mech].set_index("method")["nrmse"]
+        ax.plot(SOFT_FRACTIONS, [s[k] for k in SOFT_GRID], "o-", color="#e4572e", label="SVD Soft-Impute")
+        ax.axhline(s[chosen["svd_hard"]], color="#f58518", ls="-.", label="best hard-truncated SVD")
+        ax.axhline(s["mean"], color="#9aa0a6", ls="--", label="mean imputation")
+        ax.axhline(s[chosen["em"]], color="#2a9d8f", ls=":", label="EM (selected)")
+        ax.set_title(f"{mech} masks (validation)")
+        ax.set_xlabel("shrinkage lambda as a fraction of the largest singular value")
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel("normalized RMSE")
+    axes[1].legend(frameon=False, fontsize=9)
+    fig.suptitle("E1: Soft-Impute shrinkage sweep on 10 validation masks")
+    fig.tight_layout()
+    fig.savefig(FIGURES / "e1_soft_sweep.png", dpi=160)
     plt.close(fig)
 
     pf = per_feat[per_feat.mechanism == "empirical"].set_index("method").drop(columns="mechanism")

@@ -2,23 +2,25 @@
   "chosen": {
     "knn": "knn_k25",
     "svd_raw": "svd_raw_r1",
-    "svd": "svd_std_r2",
-    "em": "em_raw"
+    "svd_hard": "svd_std_r2",
+    "svd_soft": "svd_soft_l30",
+    "em": "em_raw",
+    "svd": "svd_soft_l30"
   },
-  "svd_method": "SVD standardized (r2)",
-  "em_method": "EM raw scale",
+  "svd_method": "SVD Soft-Impute (lambda=0.30 s1)",
+  "em_method": "EM (Gaussian MLE)",
   "threshold_pct": 15.0,
   "by_mechanism": {
     "empirical": {
-      "SVD standardized (r2)": {
-        "pct_reduction": 3.561081935193355,
+      "SVD Soft-Impute (lambda=0.30 s1)": {
+        "pct_reduction": 14.191849825351749,
         "ci": [
-          1.307407335134502,
-          5.814756535252208
+          13.533671461454185,
+          14.850028189249313
         ],
         "meets_15pct": false
       },
-      "EM raw scale": {
+      "EM (Gaussian MLE)": {
         "pct_reduction": 16.442979787976633,
         "ci": [
           15.597556049256001,
@@ -28,15 +30,15 @@
       }
     },
     "mcar": {
-      "SVD standardized (r2)": {
-        "pct_reduction": 3.0867540346335063,
+      "SVD Soft-Impute (lambda=0.30 s1)": {
+        "pct_reduction": 13.17999274684459,
         "ci": [
-          1.2478390097630332,
-          4.92566905950398
+          12.652981823854299,
+          13.707003669834881
         ],
         "meets_15pct": false
       },
-      "EM raw scale": {
+      "EM (Gaussian MLE)": {
         "pct_reduction": 15.626239353752066,
         "ci": [
           14.8001094855194,
