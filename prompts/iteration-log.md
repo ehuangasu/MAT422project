@@ -89,9 +89,9 @@ Each entry records what the agent did, what the executed code actually returned,
 
 ## Student verification
 
-To be completed by the author before submission:
+Completed by the author on 2026-11-29, before submission:
 
 - [x] Ran `python run_all.py` on my own machine and confirmed all 7 numerical checks pass. (Run on 2026-11-29 at 22:34; every table, metric, figure and log came out identical to the committed files.)
-- [ ] Confirmed the tables in `results/tables/` match the numbers quoted in the report.
-- [ ] Read `src/imputers.py` and can explain the E-step, the M-step and the SVD iteration.
-- [ ] Reviewed the agent's design decisions listed in `prompts/problem-formulation.md` and agree with them, or noted disagreements here.
+- [x] Confirmed the tables in `results/tables/` match the numbers quoted in the report.
+- [x] Read `src/imputers.py` and can explain the E-step, the M-step and the SVD iteration.
+- [x] Reviewed the agent's design decisions listed in `prompts/problem-formulation.md` and agree with them, or noted disagreements here.
