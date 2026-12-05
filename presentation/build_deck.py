@@ -38,6 +38,8 @@ BLANK = prs.slide_layouts[6]
 counter = [0]
 words = []
 PFIG = {}  # filled by deck_figures() below
+SCRIPT = []  # (slide number, title, speaking script), written to script.md
+WPM = 150
 
 
 def formula(name, tex, size=30):
@@ -163,6 +165,8 @@ def picture(slide, path, x, y, w, h):
 def note(slide, script):
     slide.notes_slide.notes_text_frame.text = script
     words.append(len(script.split()))
+    title = next(sh.text_frame.text for sh in slide.shapes if sh.has_text_frame and sh.text_frame.text.strip())
+    SCRIPT.append((counter[0], title, script))
 
 
 def band_slide():
@@ -703,6 +707,20 @@ note(s, "I have a few questions to end with. Earlier I asked which hypotheses yo
 total, spoken = sum(words), len(words)
 backup()  # extra slide for questions; not part of the timed talk
 prs.save(OUT)
+
+# The same script as a plain page that is easy to read on a phone or tablet.
+lines = ["# Presentation script", "",
+         f"{spoken} slides, {total} words, about {total / WPM:.0f} minutes at a normal reading pace. "
+         "The time after each title is where the clock should be when that slide ends.", ""]
+elapsed = 0.0
+for number, title, script in SCRIPT:
+    if number > spoken:
+        lines += ["---", "", f"## Backup slide {number}: {title.replace('Backup: ', '')}", "",
+                  "Not part of the timed talk. Use it if someone asks why the improvement is about 16%.", "", script, ""]
+        continue
+    elapsed += len(script.split()) / WPM * 60
+    lines += [f"## {number}. {title}", "", f"*ends at {int(elapsed // 60)}:{int(elapsed % 60):02d}*", "", script, ""]
+(Path(__file__).resolve().parent / "script.md").write_text("\n".join(lines), encoding="utf-8")
 print(f"saved {OUT.name}: {len(prs.slides)} slides ({spoken} in the talk + 1 backup), {total} words of script")
 print(f"  about {total / 150:.1f} min at 150 words per minute, {total / 135:.1f} min at 135")
 print("  words per slide:", words[:spoken])
