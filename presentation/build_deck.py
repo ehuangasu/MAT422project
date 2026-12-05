@@ -11,6 +11,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import pandas as pd
 from PIL import Image
 from pptx import Presentation
 from pptx.dml.color import RGBColor
@@ -36,6 +37,7 @@ prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
 BLANK = prs.slide_layouts[6]
 counter = [0]
 words = []
+PFIG = {}  # filled by deck_figures() below
 
 
 def formula(name, tex, size=30):
@@ -45,6 +47,90 @@ def formula(name, tex, size=30):
     fig.savefig(path, dpi=250, bbox_inches="tight", pad_inches=0.06, transparent=True)
     plt.close(fig)
     return path
+
+
+def deck_figures():
+    """Single-panel versions of the E1 figures for the slides.
+
+    The report's figures show two masking schemes side by side. The talk only
+    describes the masks that follow the real missing patterns ("empirical"),
+    so the slides show that panel alone, drawn from the same result tables.
+    """
+    out = Path(__file__).resolve().parent / "figures"
+    out.mkdir(exist_ok=True)
+    tables = ROOT / "results" / "tables"
+    grey, yellow, orange, red, green, blue = "#8a9099", "#d9a200", "#f58518", "#e4572e", "#2a9d8f", "#4c78a8"
+    plt.rcParams.update({"font.size": 12, "axes.spines.top": False, "axes.spines.right": False})
+    sweep = pd.read_csv(tables / "e1_validation_sweep.csv")
+    sw = sweep[sweep.mechanism == "empirical"].set_index("method")["nrmse"]
+
+    def reference_lines(ax, sw, x):
+        """Mean and EM as labelled reference lines, so they are not told apart by colour alone."""
+        ax.axhline(sw["mean"], color="#444444", ls="--", lw=1.4, label="Mean imputation")
+        ax.axhline(sw["em_raw"], color=green, ls=":", lw=2.2, label="EM")
+        ax.annotate("Mean imputation", (x, sw["mean"]), xytext=(0, 4), textcoords="offset points",
+                    ha="right", va="bottom", fontsize=10, color="#1a1a1a")
+        ax.annotate("EM", (x, sw["em_raw"]), xytext=(0, 4), textcoords="offset points",
+                    ha="right", va="bottom", fontsize=10, color="#1a1a1a")
+
+    fig, ax = plt.subplots(figsize=(10.5, 3.9))
+    ranks = list(range(1, 8))
+    ax.plot(ranks, [sw[f"svd_raw_r{r}"] for r in ranks], "o-", color=yellow, lw=2, label="SVD, raw scale")
+    ax.plot(ranks, [sw[f"svd_std_r{r}"] for r in ranks], "o-", color=red, lw=2, label="SVD, standardized")
+    reference_lines(ax, sw, x=6.3)
+    ax.set_xlabel("SVD rank r")
+    ax.set_ylabel("Normalized RMSE (lower is better)")
+    ax.grid(axis="y", color="#e6e8eb", lw=0.8)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=False, loc="center left", bbox_to_anchor=(1.01, 0.5))
+    fig.tight_layout()
+    fig.savefig(out / "rank_sweep.png", dpi=170)
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(10.5, 3.9))
+    soft = sorted(m for m in sw.index if m.startswith("svd_soft_l"))
+    ax.plot([int(m.split("_l")[1]) / 100 for m in soft], [sw[m] for m in soft], "o-", color=red, lw=2, label="SVD Soft-Impute")
+    ax.axhline(sw[[m for m in sw.index if m.startswith("svd_std_r")]].min(), color=orange, ls="-.", lw=1.8,
+               label="Best rank-truncated SVD")
+    reference_lines(ax, sw, x=0.8)
+    ax.set_xlabel("Shrinkage λ as a fraction of the largest singular value")
+    ax.set_ylabel("Normalized RMSE (lower is better)")
+    ax.grid(axis="y", color="#e6e8eb", lw=0.8)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=False, loc="center left", bbox_to_anchor=(1.01, 0.5))
+    fig.tight_layout()
+    fig.savefig(out / "soft_sweep.png", dpi=170)
+    plt.close(fig)
+
+    summ = pd.read_csv(tables / "e1_reconstruction_summary.csv")
+    summ = summ[summ.mechanism == "empirical"]
+
+    def style(name):
+        if name.startswith("EM"):
+            return "EM (maximum likelihood)", green
+        if name.startswith("SVD Soft"):
+            return "SVD Soft-Impute", red
+        if "standardized" in name:
+            return "SVD rank-truncated, standardized", orange
+        if "raw scale" in name:
+            return "SVD rank-truncated, raw scale (plan)", yellow
+        if name.startswith("kNN"):
+            return "kNN (k = 25)", blue
+        return name + " imputation", "#c4c7cc" if name == "Median" else grey
+
+    fig, ax = plt.subplots(figsize=(10.5, 3.9))
+    labels, colors = zip(*[style(m) for m in summ["method"]])
+    ax.barh(labels, summ["nrmse_mean"], xerr=summ["nrmse_sd"], color=colors, height=0.72,
+            error_kw={"lw": 1, "capsize": 3, "ecolor": "#444"})
+    for i, (v, r) in enumerate(zip(summ["nrmse_mean"], summ["pct_reduction_vs_mean"])):
+        change = "" if abs(r) < 1e-9 else f"   ({-r:+.1f}% vs mean)"
+        ax.text(0.015, i, f"{v:.3f}{change}", va="center", fontsize=11, color="#1a1a1a")
+    ax.invert_yaxis()
+    ax.set_xlabel("Normalized RMSE of hidden values (mean of 20 masks, whiskers show SD; lower is better)")
+    fig.tight_layout()
+    fig.savefig(out / "nrmse.png", dpi=170)
+    plt.close(fig)
+    return {"rank": out / "rank_sweep.png", "soft": out / "soft_sweep.png", "nrmse": out / "nrmse.png"}
 
 
 def text(slide, x, y, w, h, lines, size, bold=False, color=INK, gap=6, align=None):
@@ -109,7 +195,7 @@ def base(title, section, script):
 
 def fig_slide(title, section, image, items, script, box_h=3.7, size=17):
     s = base(title, section, script)
-    picture(s, FIG / image, 0.6, 1.3, 12.1, box_h)
+    picture(s, image if isinstance(image, Path) else FIG / image, 0.6, 1.3, 12.1, box_h)
     bullets(s, 0.6, 1.3 + box_h + 0.15, 12.1, 1.7, items, size, gap=5)
     return s
 
@@ -165,6 +251,8 @@ def arrow(slide, x, y, w=0.45, h=0.3):
     a.fill.fore_color.rgb = ACCENT
     a.line.fill.background()
 
+
+PFIG.update(deck_figures())
 
 # ============================================================ 1 title
 s = band_slide()
@@ -361,7 +449,7 @@ bullets(s, 0.6, 5.3, 12.1, 1.5,
          "Paired comparisons use the Nadeau-Bengio corrected t-test because folds and splits share training rows."], 18, gap=6)
 
 # ============================================================ 12 rank sweep
-fig_slide("E1: Choosing the SVD Rank", "Results", "e1_rank_sweep.png",
+fig_slide("E1: Choosing the SVD Rank", "Results", PFIG["rank"],
           ["Raw scale (yellow): worse than mean imputation at almost every rank, because insulin has the largest values.",
            "Standardized (red): best at rank 2, about 6% better than the mean. Rank 3 and above is worse than the mean.",
            "A row with insulin and skin thickness missing has only 6 observed values, so higher ranks overfit."],
@@ -374,7 +462,7 @@ fig_slide("E1: Choosing the SVD Rank", "Results", "e1_rank_sweep.png",
           box_h=3.6)
 
 # ============================================================ 13 soft sweep
-fig_slide("E1: Soft-Impute", "Results", "e1_soft_sweep.png",
+fig_slide("E1: Soft-Impute", "Results", PFIG["soft"],
           ["Soft-Impute (red) has lower error than the best rank-truncated SVD (orange) and is close to EM (green).",
            "The error is the same for every λ from 0.05 to 0.30 of the largest singular value.",
            "For λ below the smallest singular value no singular value becomes zero, so the result has full rank (8)."],
@@ -386,7 +474,7 @@ fig_slide("E1: Soft-Impute", "Results", "e1_soft_sweep.png",
           "improvement comes from the shrinkage, not from reducing the rank.", box_h=3.6)
 
 # ============================================================ 14 E1 result
-fig_slide("E1 Results: Reconstruction Error", "Results", "e1_nrmse.png",
+fig_slide("E1 Results: Reconstruction Error", "Results", PFIG["nrmse"],
           ["EM: 16.4% lower normalized RMSE than mean imputation, lower on all 20 masks. In original units: 14.2%.",
            "kNN: 15.0%. Soft-Impute: 14.2%. Rank-truncated SVD from the plan: 3.6%.",
            "H1 (more than 15%): not supported for SVD. For EM the result is close to 15% and depends on the metric."],
@@ -395,7 +483,8 @@ fig_slide("E1 Results: Reconstruction Error", "Results", "e1_nrmse.png",
           "from my plan is only 3.6 percent better than the mean, so H1 is not supported for SVD. For EM, the 16.4 "
           "percent is for normalized RMSE, where each feature's error is divided by its standard deviation. In the "
           "original units, where insulin has the largest errors, the reduction is 14.2 percent. So for EM the result is "
-          "right around the 15 percent threshold and depends on which version of RMSE is used.")
+          "right around the 15 percent threshold and depends on which version of RMSE is used. I also repeated this "
+          "with values hidden completely at random, and the ranking of the methods was the same.")
 
 # ============================================================ 15 size check
 backup = lambda: fig_slide("Backup: Checking the Size of the E1 Improvement", "Results", "e1_per_feature.png",  # noqa: E731
