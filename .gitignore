@@ -17,3 +17,7 @@ Thumbs.db
 
 # Secrets
 .env
+
+# Office lock files and the superseded short deck
+~$*
+/presentation/MAT422_presentation.pptx
