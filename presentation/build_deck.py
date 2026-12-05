@@ -126,7 +126,7 @@ def deck_figures():
         change = "" if abs(r) < 1e-9 else f"   ({-r:+.1f}% vs mean)"
         ax.text(0.015, i, f"{v:.3f}{change}", va="center", fontsize=11, color="#1a1a1a")
     ax.invert_yaxis()
-    ax.set_xlabel("Normalized RMSE of hidden values (mean of 20 masks, whiskers show SD; lower is better)")
+    ax.set_xlabel("Normalized RMSE of hidden values (lower is better)")
     fig.tight_layout()
     fig.savefig(out / "nrmse.png", dpi=170)
     plt.close(fig)

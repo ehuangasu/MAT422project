@@ -64,21 +64,21 @@ empirical                EM (Gaussian MLE)      0.8166    0.0459                
      mcar     SVD hard, standardized (r=2)      0.9691    0.0532                 3.0868           1.2478           4.9257      0.0023      0.0012            17.0
      mcar SVD Soft-Impute (lambda=0.30 s1)      0.8683    0.0366                13.1800          12.6530          13.7070      0.0000      0.0000            20.0
      mcar                EM (Gaussian MLE)      0.8437    0.0345                15.6262          14.8001          16.4524      0.0000      0.0000            20.0
-mechanism                           method    raw  Glucose  BloodPressure  SkinThickness  Insulin    BMI
-empirical                             Mean 88.153   25.837         11.644         10.365  115.960  5.591
-empirical                           Median 90.374   24.719         11.655         10.391  118.912  5.587
-empirical                       kNN (k=25) 76.047   23.239         11.448          8.327  100.047  5.763
-empirical        SVD hard, raw scale (r=1) 85.888   29.065         17.632         10.431  112.835  8.502
-empirical     SVD hard, standardized (r=2) 85.868   27.508         12.448          9.320  112.983  9.329
-empirical SVD Soft-Impute (lambda=0.30 s1) 77.005   23.744         11.069          8.446  101.316  5.373
-empirical                EM (Gaussian MLE) 75.555   23.666         11.129          8.000   99.407  5.427
-     mcar                             Mean 56.893   30.367         12.198         10.508  122.648  6.893
-     mcar                           Median 58.126   30.305         12.234         10.497  125.540  6.886
-     mcar                       kNN (k=25) 51.166   26.430         11.714          9.017  110.481  5.874
-     mcar        SVD hard, raw scale (r=1) 58.072   39.675         28.616         14.145  118.956 12.328
-     mcar     SVD hard, standardized (r=2) 55.295   28.456         11.976         10.249  119.513  6.746
-     mcar SVD Soft-Impute (lambda=0.30 s1) 50.411   25.872         11.355          8.836  108.911  5.639
-     mcar                EM (Gaussian MLE) 49.039   24.851         11.215          8.574  106.015  5.433
+mechanism                           method  Glucose  BloodPressure  SkinThickness  Insulin    BMI
+empirical                             Mean   25.837         11.644         10.365  115.960  5.591
+empirical                           Median   24.719         11.655         10.391  118.912  5.587
+empirical                       kNN (k=25)   23.239         11.448          8.327  100.047  5.763
+empirical        SVD hard, raw scale (r=1)   29.065         17.632         10.431  112.835  8.502
+empirical     SVD hard, standardized (r=2)   27.508         12.448          9.320  112.983  9.329
+empirical SVD Soft-Impute (lambda=0.30 s1)   23.744         11.069          8.446  101.316  5.373
+empirical                EM (Gaussian MLE)   23.666         11.129          8.000   99.407  5.427
+     mcar                             Mean   30.367         12.198         10.508  122.648  6.893
+     mcar                           Median   30.305         12.234         10.497  125.540  6.886
+     mcar                       kNN (k=25)   26.430         11.714          9.017  110.481  5.874
+     mcar        SVD hard, raw scale (r=1)   39.675         28.616         14.145  118.956 12.328
+     mcar     SVD hard, standardized (r=2)   28.456         11.976         10.249  119.513  6.746
+     mcar SVD Soft-Impute (lambda=0.30 s1)   25.872         11.355          8.836  108.911  5.639
+     mcar                EM (Gaussian MLE)   24.851         11.215          8.574  106.015  5.433
                           method  mean_iter  max_iter  converged
                             Mean        NaN       NaN        1.0
                           Median        NaN       NaN        1.0

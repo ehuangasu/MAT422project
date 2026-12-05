@@ -182,7 +182,7 @@ def main():
     print(raw_summary.round(3).to_string(index=False))
     print(summary.round(4).to_string(index=False))
 
-    feat_cols = [c for c in runs.columns if c.startswith("rmse_")]
+    feat_cols = [c for c in runs.columns if c.startswith("rmse_") and c != "rmse_raw"]  # per-feature only
     per_feat = runs.groupby(["mechanism", "method"], sort=False)[feat_cols].mean().reset_index()
     per_feat.columns = [c.replace("rmse_", "") for c in per_feat.columns]
     per_feat.to_csv(TABLES / "e1_per_feature_rmse.csv", index=False)
@@ -282,10 +282,10 @@ def main():
     ax.set_xticklabels(rel.columns)
     ax.set_ylabel("RMSE relative to mean imputation")
     ax.set_title("E1: per-feature reconstruction error, empirical masks (below 1 = better than mean)")
-    ax.legend(frameon=False, fontsize=8, ncol=2)
+    ax.legend(frameon=False, fontsize=9, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.1))
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
-    fig.savefig(FIGURES / "e1_per_feature.png", dpi=160)
+    fig.savefig(FIGURES / "e1_per_feature.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
 
